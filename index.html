@@ -3,46 +3,104 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rusty Switch</title>
+<title>Rusty Switch — The art of turning off</title>
+<meta name="description" content="An old switch with a mind of its own. Throw the lever, wake the sparks, and change the light.">
+<meta name="theme-color" content="#131b19">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Saira+Stencil+One&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#5d6a62;
-    --ink:rgba(18,24,21,.62);
-    --ink-strong:rgba(18,24,21,.85);
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){ --bg:#060504; --ink:rgba(255,140,70,.55); --ink-strong:rgba(255,160,90,.85); }
-  }
-  :root[data-theme="dark"]{ --bg:#060504; --ink:rgba(255,140,70,.55); --ink-strong:rgba(255,160,90,.85); }
-  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);transition:background .6s;}
-  body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
-  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;}
-  #gl{cursor:grab;touch-action:none;outline:none;}
-  #gl.grabbing{cursor:grabbing;}
-  #fx{pointer-events:none;}
-  #hint{
-    position:fixed;left:16px;right:16px;bottom:28px;text-align:center;pointer-events:none;
-    font:15px/1.2 "Saira Stencil One",Impact,sans-serif;letter-spacing:.32em;color:var(--ink);
-    opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s,color .6s;
-  }
-  #hint.show{opacity:1;transform:none;}
-  @media (max-width:520px){ #hint{font-size:12px;letter-spacing:.18em;bottom:22px;} }
-  #snd{
-    position:fixed;top:14px;right:16px;background:none;border:0;padding:8px 4px;cursor:pointer;
-    font:12px/1 "Share Tech Mono",ui-monospace,monospace;letter-spacing:.2em;color:var(--ink);transition:color .6s;
-  }
-  #snd:hover,#snd:focus-visible{color:var(--ink-strong);outline:none;}
-  #err{position:fixed;inset:0;display:none;place-items:center;color:#ccc;font:14px "Share Tech Mono",monospace;padding:24px;text-align:center;}
+  :root{--bg:#26332e;--paper:#eee9d9;--muted:#b8c2b5;--line:rgba(238,233,217,.28);--accent:#f2a968;--panel:rgba(15,24,21,.58)}
+  :root[data-theme="dark"]{--bg:#080b0a;--paper:#f4e9d8;--muted:#aba99e;--line:rgba(244,233,216,.21);--accent:#f49d5b;--panel:rgba(14,17,16,.72)}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--paper);transition:background .6s}
+  body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:"DM Sans",sans-serif}
+  button{font:inherit}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #gl{cursor:grab;touch-action:none;outline:none}
+  #gl.grabbing{cursor:grabbing}
+  #gl:focus-visible{outline:2px solid var(--accent);outline-offset:-8px}
+  #fx{pointer-events:none}
+  .shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(8,16,13,.72) 0%,rgba(8,16,13,.33) 27%,transparent 43%,transparent 63%,rgba(8,16,13,.25) 79%,rgba(8,16,13,.6) 100%),linear-gradient(0deg,rgba(8,16,13,.68),transparent 19%,transparent 78%,rgba(8,16,13,.4));transition:opacity .8s}
+  :root[data-theme="dark"] .shade{background:linear-gradient(90deg,rgba(4,6,5,.75),transparent 38%,transparent 65%,rgba(4,6,5,.62)),linear-gradient(0deg,rgba(4,6,5,.85),transparent 22%,transparent 75%,rgba(4,6,5,.42))}
+  .shell{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;padding:28px clamp(24px,4vw,64px) 25px}
+  .shell button{pointer-events:auto}
+  .topbar,.bottom-bar{display:flex;align-items:center;justify-content:space-between;gap:24px;position:relative;z-index:2}
+  .topbar{border-bottom:1px solid var(--line);padding-bottom:19px}
+  .brand{display:flex;align-items:center;gap:13px;font-size:13px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;white-space:nowrap}
+  .brand-mark{width:27px;height:27px;border:1.5px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-family:"DM Mono",monospace;font-size:15px;line-height:1}
+  .top-mid,.micro,.eyebrow,.meter-label,.index{font:500 10px/1.5 "DM Mono",monospace;letter-spacing:.16em;text-transform:uppercase}
+  .top-mid{color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:21px}
+  .edition{color:var(--muted);font:10px "DM Mono",monospace;letter-spacing:.09em;white-space:nowrap}
+  #snd{background:none;border:1px solid var(--line);color:var(--paper);padding:10px 13px;min-width:104px;cursor:pointer;font:10px "DM Mono",monospace;letter-spacing:.08em;transition:background .2s,border-color .2s}
+  #snd:hover,#snd:focus-visible,.strike:hover,.strike:focus-visible{border-color:var(--accent);background:rgba(242,169,104,.13);outline:none}
+  .midsection{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,1fr) minmax(280px,1.25fr) minmax(210px,1fr);align-items:center;gap:18px}
+  .intro{align-self:center;max-width:345px;position:relative;z-index:1;padding-bottom:25px}
+  .eyebrow{color:var(--accent);display:flex;align-items:center;gap:12px;margin-bottom:23px}
+  .eyebrow:before{content:"";width:21px;height:1px;background:var(--accent)}
+  h1{font:400 clamp(64px,7.2vw,116px)/.83 "Instrument Serif",Georgia,serif;letter-spacing:-.055em;margin:0 0 26px}
+  h1 em{font-weight:400;color:var(--accent)}
+  .intro p{max-width:266px;color:var(--paper);opacity:.78;font-size:13px;line-height:1.65;margin:0 0 31px}
+  .strike{border:1px solid var(--paper);background:rgba(12,20,17,.18);color:var(--paper);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:16px 17px;min-width:215px;font:500 11px "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;transition:background .2s,border-color .2s}
+  .strike span:last-child{font-size:19px;line-height:10px;color:var(--accent)}
+  .readout{grid-column:3;justify-self:end;width:min(100%,230px);align-self:center;position:relative;z-index:1;padding:23px 0 24px 22px;border-left:1px solid var(--line);background:linear-gradient(90deg,var(--panel),transparent)}
+  .readout .micro{color:var(--muted)}
+  .serial{display:flex;align-items:center;justify-content:space-between;padding-bottom:24px;border-bottom:1px solid var(--line)}
+  .serial strong{font:500 11px "DM Mono",monospace;color:var(--paper)}
+  .readout-heading{font:400 26px "Instrument Serif",Georgia,serif;margin:26px 0 14px}
+  .status{display:flex;align-items:center;gap:9px;font:500 12px "DM Mono",monospace;color:var(--accent);letter-spacing:.07em;text-transform:uppercase}
+  .status-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+  .readout-desc{font-size:12px;line-height:1.55;color:var(--muted);margin:11px 0 30px;min-height:38px}
+  .meter-label{display:flex;justify-content:space-between;color:var(--muted);margin-bottom:10px}
+  .meter{height:5px;background:rgba(255,255,255,.15);overflow:hidden}
+  .meter span{display:block;height:100%;width:100%;background:var(--accent);transition:width .8s ease,background .8s}
+  .detail{display:flex;justify-content:space-between;gap:10px;margin-top:25px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font:10px "DM Mono",monospace;letter-spacing:.04em}
+  .detail strong{color:var(--paper);font-weight:500}
+  .bottom-bar{border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font:10px "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+  .bottom-bar b{font-weight:500;color:var(--paper)}
+  .bottom-center{display:flex;align-items:center;gap:10px}
+  .bottom-center i{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+  #hint{position:fixed;left:clamp(24px,4vw,64px);bottom:83px;transform:translateY(6px);z-index:3;max-width:90vw;text-align:center;pointer-events:none;background:rgba(13,20,17,.86);border:1px solid var(--line);padding:11px 18px;color:var(--paper);font:11px/1.3 "DM Mono",monospace;letter-spacing:.1em;opacity:0;transition:opacity .3s,transform .3s;white-space:nowrap}
+  #hint.show{opacity:1;transform:translateY(0)}
+  #err{position:fixed;inset:0;display:none;place-items:center;background:#111916;color:#eee9d9;font:14px "DM Mono",monospace;padding:24px;text-align:center;z-index:10}
+  @media(max-width:1100px){.midsection{grid-template-columns:minmax(200px,1fr) minmax(240px,1.3fr) minmax(185px,1fr)}.readout{width:195px}.intro{max-width:285px}h1{font-size:clamp(60px,7.1vw,90px)}}
+  @media(max-width:760px){.shell{padding:19px 20px 17px}.topbar{padding-bottom:14px}.top-mid,.edition{display:none}.midsection{display:block;position:relative}.intro{position:absolute;top:0;left:0;padding:0;max-width:255px}.eyebrow{margin-bottom:10px;font-size:9px}h1{font-size:clamp(44px,8vw,62px);margin-bottom:0}.intro p{display:none}.strike{position:fixed;bottom:88px;left:20px;min-width:0;width:calc(100% - 40px);padding:13px 15px;background:rgba(11,18,16,.85);z-index:2}.readout{position:absolute;right:0;bottom:130px;width:155px;padding:13px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(7px)}.serial,.readout-heading,.readout-desc,.meter-label,.meter,.detail{display:none}.status{font-size:10px}.bottom-bar{font-size:8px}.bottom-center{display:none}#hint{left:50%;bottom:143px;font-size:9px;white-space:normal;transform:translate(-50%,6px)}#hint.show{transform:translate(-50%,0)}}
+  @media(max-width:430px){.brand{font-size:11px;gap:8px}.brand-mark{width:23px;height:23px}.shell{padding:15px 15px 14px}.eyebrow{margin-bottom:6px}h1{font-size:44px}.strike{left:15px;width:calc(100% - 30px);bottom:73px}.readout{bottom:122px;width:145px}.bottom-bar{padding-top:12px}#hint{bottom:122px}}
+  @media(max-height:640px) and (min-width:761px){h1{font-size:65px}.intro p{margin-bottom:16px}.readout{padding-top:12px;padding-bottom:12px}}
+  @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <canvas id="gl" role="switch" aria-checked="false" aria-label="Dark mode" tabindex="0"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
+<div class="shade" aria-hidden="true"></div>
+<main class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">↯</span> Rusty Switch</div>
+    <span class="top-mid">An interactive experiment in resistance</span>
+    <div class="top-actions"><span class="edition">NO. 007 / FIELD NOTES</span><button id="snd" type="button" aria-pressed="true" aria-label="Mute sound">♪ &nbsp; SOUND ON</button></div>
+  </header>
+  <div class="midsection">
+    <section class="intro" aria-label="Introduction">
+      <span class="eyebrow">A study in friction</span>
+      <h1 id="headline">Make<br>darkness<br><em>happen.</em></h1>
+      <p>Some things don’t change with a click. They make you work for it.</p>
+      <button class="strike" id="strike" type="button" aria-label="Hit the rusty lever"><span>Hit the switch</span><span aria-hidden="true">↗</span></button>
+    </section>
+    <aside class="readout" aria-label="Switch readout">
+      <div class="serial"><span class="micro">Unit 007—B</span><strong>250V / 30A</strong></div>
+      <div class="readout-heading">Circuit status</div>
+      <div class="status"><span class="status-dot" aria-hidden="true"></span><span id="status">Standby</span></div>
+      <p class="readout-desc" id="status-desc">The room is waiting for you.</p>
+      <div class="meter-label"><span>Light output</span><span id="voltage">100%</span></div>
+      <div class="meter" role="meter" aria-label="Light output" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="meter-fill"></span></div>
+      <div class="detail"><span>Throws recorded</span><strong id="throw-count">00</strong></div>
+    </aside>
+  </div>
+  <footer class="bottom-bar"><span><b>RS—007</b> &nbsp;/&nbsp; An imperfect instrument</span><span class="bottom-center"><i></i> Hand-built to be handled</span><span>EST. MMXXVI &nbsp;·&nbsp; 01 / 01</span></footer>
+</main>
 <div id="hint" aria-live="polite"></div>
-<button id="snd" aria-pressed="true">SOUND ON</button>
 <div id="err">This needs WebGL2. The switch rusted shut.</div>
 
 <script>
@@ -429,6 +487,14 @@ const fx = document.getElementById('fx');
 const fctx = fx.getContext('2d');
 const hintEl = document.getElementById('hint');
 const sndBtn = document.getElementById('snd');
+const strikeBtn = document.getElementById('strike');
+const statusEl = document.getElementById('status');
+const statusDesc = document.getElementById('status-desc');
+const voltageEl = document.getElementById('voltage');
+const meterEl = document.querySelector('.meter');
+const meterFill = document.getElementById('meter-fill');
+const throwCount = document.getElementById('throw-count');
+const headline = document.getElementById('headline');
 const gl = cv.getContext('webgl2', {antialias:false, alpha:false, powerPreference:'high-performance'});
 if(!gl){ document.getElementById('err').style.display='grid'; return; }
 
@@ -660,6 +726,19 @@ function cancel(tag){ for(let i=Q.length-1;i>=0;i--) if(Q[i].tag===tag) Q.splice
 
 document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 cv.setAttribute('aria-checked', String(dark));
+function updateReadout(state){
+  headline.innerHTML = dark ? 'Bring<br>the light<br><em>back.</em>' : 'Make<br>darkness<br><em>happen.</em>';
+  statusEl.textContent = state || (dark ? 'Lights out' : 'Lights on');
+  statusDesc.textContent = state === 'Jammed' ? 'Rusted solid. Give it another hit.' :
+    state === 'Arcing' ? 'Caught between worlds. Finish the throw.' :
+    dark ? 'The room is quiet. Something still glows.' : 'Fluorescent light fills the room again.';
+  const output = dark ? 0 : 100;
+  voltageEl.textContent = output + '%';
+  meterFill.style.width = output + '%';
+  meterEl.setAttribute('aria-valuenow', String(output));
+  throwCount.textContent = String(toggles).padStart(2, '0');
+}
+updateReadout();
 
 let hintTO = null;
 function say(text, dur){
@@ -685,6 +764,7 @@ function setDark(on){
   dark = on; lastToggleT = T; toggles++;
   document.documentElement.dataset.theme = on ? 'dark' : 'light';
   cv.setAttribute('aria-checked', String(on));
+  updateReadout();
   cancel('L');
   if(on){
     Snd.relayOff();
@@ -812,6 +892,7 @@ function tap(){
         Snd.clunk(0.22); dust(0.3);
         if(!reduceMotion) shake = Math.max(shake, 0.25);
         say('RUSTED SOLID — HIT IT AGAIN', 2.4);
+        updateReadout('Jammed');
       }
     }
   }, 'H');
@@ -847,10 +928,12 @@ function endPtr(e){
 cv.addEventListener('pointerup', endPtr);
 cv.addEventListener('pointercancel', e => { if(ptr && ptr.dragging && hand.mode==='drag') hand.mode = null; ptr = null; cv.classList.remove('grabbing'); });
 cv.addEventListener('keydown', e => { if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); tap(); } });
+strikeBtn.addEventListener('click', () => tap());
 sndBtn.addEventListener('click', () => {
   Snd.init(); Snd.setOn(!Snd.on);
-  sndBtn.textContent = Snd.on ? 'SOUND ON' : 'SOUND OFF';
+  sndBtn.innerHTML = Snd.on ? '♪ &nbsp; SOUND ON' : '♪ &nbsp; SOUND OFF';
   sndBtn.setAttribute('aria-pressed', String(Snd.on));
+  sndBtn.setAttribute('aria-label', Snd.on ? 'Mute sound' : 'Unmute sound');
 });
 document.addEventListener('visibilitychange', () => { if(Snd.C){ document.hidden ? Snd.C.suspend() : Snd.C.resume(); } });
 
@@ -891,8 +974,8 @@ function project(p){
 /* ------------------------------------------------------------------ *
  *  LOOP
  * ------------------------------------------------------------------ */
-if(dark){ L.glow = 1; L.pilot = 1; after(0.4, ()=>{}, 'L'); }
-else { starter(true); }
+if(dark){ L.glow = 1; L.pilot = 1; }
+else { L.main = 1; L.night = 0; L.nightT = 0; }
 setTimeout(() => { if(toggles === 0) say('DRAG THE LEVER — OR JUST HIT IT'); }, 1600);
 
 let last = performance.now(), ftAcc = 0, ftN = 0, frameNo = 0;
@@ -907,7 +990,8 @@ function tick(now){
   const mid = P.stuck && !hand.mode && Math.abs(P.th) < 0.09;
   midT = mid ? midT + dt : 0;
   const wasArcing = arcing; arcing = midT > 0.25;
-  if(arcing && !wasArcing) say('HALF-THROWN. FINISH THE JOB.', 3);
+  if(arcing && !wasArcing){ say('HALF-THROWN. FINISH THE JOB.', 3); updateReadout('Arcing'); }
+  if(!arcing && wasArcing) updateReadout();
   let flick = 1;
   if(arcing){
     if(Math.random() < dt*7){ sparks(0.3); Snd.arc(0.06+Math.random()*0.14, 0.45); }
