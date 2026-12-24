@@ -8,42 +8,106 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#5d6a62;
-    --ink:rgba(18,24,21,.62);
-    --ink-strong:rgba(18,24,21,.85);
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){ --bg:#060504; --ink:rgba(255,140,70,.55); --ink-strong:rgba(255,160,90,.85); }
-  }
-  :root[data-theme="dark"]{ --bg:#060504; --ink:rgba(255,140,70,.55); --ink-strong:rgba(255,160,90,.85); }
-  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);transition:background .6s;}
-  body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
-  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;}
-  #gl{cursor:grab;touch-action:none;outline:none;}
-  #gl.grabbing{cursor:grabbing;}
-  #fx{pointer-events:none;}
-  #hint{
-    position:fixed;left:16px;right:16px;bottom:28px;text-align:center;pointer-events:none;
-    font:15px/1.2 "Saira Stencil One",Impact,sans-serif;letter-spacing:.32em;color:var(--ink);
-    opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s,color .6s;
-  }
-  #hint.show{opacity:1;transform:none;}
-  @media (max-width:520px){ #hint{font-size:12px;letter-spacing:.18em;bottom:22px;} }
-  #snd{
-    position:fixed;top:14px;right:16px;background:none;border:0;padding:8px 4px;cursor:pointer;
-    font:12px/1 "Share Tech Mono",ui-monospace,monospace;letter-spacing:.2em;color:var(--ink);transition:color .6s;
-  }
-  #snd:hover,#snd:focus-visible{color:var(--ink-strong);outline:none;}
-  #err{position:fixed;inset:0;display:none;place-items:center;color:#ccc;font:14px "Share Tech Mono",monospace;padding:24px;text-align:center;}
+  :root { --cream:#f1ecdd; --muted:#aeb9aa; --orange:#ed9550; --line:rgba(236,230,205,.2); --panel:rgba(11,18,16,.87); }
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b100f;color:var(--cream)}
+  body{font-family:"Share Tech Mono",ui-monospace,monospace;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #gl{cursor:grab;touch-action:none;outline:none}
+  #gl.grabbing{cursor:grabbing}
+  #gl:focus-visible{outline:2px solid var(--orange);outline-offset:-8px}
+  #fx{pointer-events:none}
+  .grain{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.17;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
+  .interface{position:fixed;inset:0;z-index:3;pointer-events:none;display:flex;flex-direction:column;padding:0 clamp(22px,4.5vw,78px) 30px}
+  .interface button,.interface a,.notes{pointer-events:auto}
+  button{font:inherit}
+  .topbar{height:85px;flex:none;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:20px;text-shadow:0 2px 12px #07100e}
+  .brand{display:flex;align-items:center;gap:14px;color:var(--cream);text-decoration:none;white-space:nowrap}
+  .mark{width:33px;height:33px;border:1px solid var(--orange);display:grid;place-items:center;color:var(--orange);font:25px/1 Georgia,serif;transform:rotate(-8deg)}
+  .brand-name{font:22px/1 "Saira Stencil One",Impact,sans-serif;letter-spacing:.055em}
+  .brand-index{font-size:10px;letter-spacing:.2em;color:var(--muted);border-left:1px solid var(--line);padding-left:15px;margin-left:3px}
+  .topmeta{display:flex;align-items:center;gap:28px;font-size:10px;letter-spacing:.14em;color:var(--muted)}
+  .live{display:flex;align-items:center;gap:9px;color:#dddfcb}
+  .live:before{content:"";width:6px;height:6px;border-radius:50%;background:#eab273;box-shadow:0 0 10px #ec9857;animation:blink 2.6s infinite}
+  @keyframes blink{50%{opacity:.35}}
+  #snd,.notes-toggle{background:none;border:1px solid var(--line);color:var(--cream);padding:11px 14px;cursor:pointer;transition:border-color .2s,background .2s;font-size:10px;letter-spacing:.15em;white-space:nowrap}
+  #snd:hover,.notes-toggle:hover,#snd:focus-visible,.notes-toggle:focus-visible{border-color:var(--orange);background:rgba(227,139,71,.12);outline:none}
+  .main{display:grid;grid-template-columns:minmax(190px,1fr) minmax(260px,1.32fr) minmax(205px,1fr);align-items:center;flex:1;min-height:0;gap:clamp(10px,2vw,38px)}
+  .intro{align-self:center;max-width:330px;margin-top:-20px;text-shadow:0 3px 25px #0b1715}
+  .eyebrow{color:var(--orange);font-size:11px;letter-spacing:.25em;line-height:1.5}
+  .hairline{height:1px;width:42px;background:var(--orange);margin:24px 0}
+  h1{font:clamp(43px,5.2vw,85px)/.99 "Saira Stencil One",Impact,sans-serif;letter-spacing:-.035em;margin:0 0 25px;max-width:440px}
+  h1 em{font-style:normal;color:var(--orange)}
+  .description{font:clamp(13px,1.12vw,16px)/1.7 "Share Tech Mono",monospace;color:#e2e5d8;max-width:310px;margin:0;text-shadow:0 2px 16px #09110e}
+  .stage-label{align-self:end;text-align:center;margin-bottom:8px;color:#e7dfc9;text-shadow:0 2px 12px #000;font-size:10px;letter-spacing:.24em}
+  .stage-label:before,.stage-label:after{content:"+";color:var(--orange);margin:0 14px}
+  .readout{justify-self:end;width:min(100%,265px);background:var(--panel);border:1px solid rgba(213,220,197,.21);box-shadow:0 24px 75px #03060577, inset 0 1px rgba(255,255,255,.06);padding:24px 23px;color:var(--cream);backdrop-filter:blur(12px)}
+  .readout-head{font-size:10px;letter-spacing:.19em;color:var(--orange);display:flex;justify-content:space-between}
+  .readout-head span:last-child{color:#87988f}
+  .state{font:clamp(28px,2.6vw,39px)/1.12 "Saira Stencil One",Impact,sans-serif;margin:30px 0 6px;letter-spacing:.015em}
+  .state-sub{font-size:11px;line-height:1.55;color:#aebaae;min-height:35px}
+  .divider{border-top:1px solid var(--line);margin:19px 0}
+  .meter-row{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.1em;color:#a9b7a8;margin-bottom:9px}
+  .meter-row b{color:var(--orange);font-weight:400}
+  .meter{height:5px;background:#2d3731;overflow:hidden;margin-bottom:19px}
+  .meter i{display:block;height:100%;background:linear-gradient(90deg,#774d31,#eaa56e);width:0;transition:width .15s}
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:15px;border-top:1px solid var(--line);padding-top:17px}
+  .statgrid span{display:block;font-size:9px;letter-spacing:.13em;color:#9aa99d;margin-bottom:5px}
+  .statgrid strong{font-size:17px;font-weight:400;color:#e7e8d9}
+  .status-log{font-size:10px;line-height:1.5;letter-spacing:.06em;color:var(--orange);min-height:32px;margin-top:19px;border-top:1px solid var(--line);padding-top:15px}
+  .bottom{flex:none;border-top:1px solid var(--line);padding-top:21px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px}
+  .instruction{color:#eceddf;font-size:11px;letter-spacing:.09em;line-height:1.6;text-shadow:0 2px 8px #111}
+  .instruction strong{color:var(--orange);font-weight:400;display:block;font-size:9px;letter-spacing:.19em;margin-bottom:3px}
+  .throw{pointer-events:auto!important;cursor:pointer;background:#e4a166;color:#191e1a;border:1px solid #f1bc8d;padding:16px 27px;min-width:188px;font:13px "Saira Stencil One",Impact,sans-serif;letter-spacing:.08em;box-shadow:5px 5px 0 rgba(0,0,0,.35);transition:transform .15s,background .15s,box-shadow .15s}
+  .throw:hover,.throw:focus-visible{background:#ffd0a0;transform:translate(-2px,-2px);box-shadow:7px 7px 0 rgba(0,0,0,.35);outline:none}
+  .throw:active{transform:translate(3px,3px);box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+  .footright{justify-self:end;text-align:right;color:#e1e5d8;font-size:10px;letter-spacing:.1em;line-height:1.7;text-shadow:0 2px 8px #111}
+  .footright span{color:var(--orange)}
+  .notes{position:fixed;right:0;top:0;bottom:0;width:min(410px,100%);z-index:10;background:#111b19;color:#eee9d8;border-left:1px solid #65746b;box-shadow:-30px 0 90px #0009;padding:38px;transform:translateX(105%);transition:transform .42s cubic-bezier(.2,.8,.2,1);overflow:auto}
+  .notes.open{transform:none}
+  .notes-close{position:absolute;right:28px;top:28px;border:1px solid #66736c;background:none;color:var(--cream);font-size:20px;width:36px;height:36px;cursor:pointer}
+  .notes h2{font:40px/1.08 "Saira Stencil One",Impact,sans-serif;margin:32px 0 22px}
+  .notes p{font-size:13px;line-height:1.8;color:#b7c3b7}
+  .notes-section{border-top:1px solid #536259;padding:18px 0;display:grid;grid-template-columns:42px 1fr;gap:12px;font-size:12px;line-height:1.6;color:#d1d8c9}
+  .notes-section b{font-weight:400;color:var(--orange)}
+  #hint{position:fixed;left:50%;bottom:110px;transform:translate(-50%,8px);pointer-events:none;z-index:5;background:#111c19ec;color:#efad72;border:1px solid #c5814a;padding:12px 20px;text-align:center;max-width:calc(100% - 32px);font:12px/1.3 "Share Tech Mono",monospace;letter-spacing:.1em;opacity:0;transition:opacity .3s,transform .3s}
+  #hint.show{opacity:1;transform:translate(-50%,0)}
+  #err{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:#111b19;color:var(--cream);font:16px "Share Tech Mono",monospace;padding:24px;text-align:center}
+  @media(max-width:900px){.interface{padding:0 24px 20px}.main{grid-template-columns:1fr 1fr}.intro{align-self:start;margin-top:55px}.readout{align-self:end;grid-column:2;margin-bottom:35px}.stage-label{display:none}h1{font-size:clamp(40px,6vw,66px)}.description{font-size:13px}.topmeta .edition{display:none}}
+  @media(max-width:650px){.interface{padding:0 18px 16px}.topbar{height:65px}.brand-name{font-size:17px}.brand-index,.topmeta .live{display:none}.topmeta{gap:8px}#snd,.notes-toggle{font-size:9px;padding:9px 7px}.mark{height:27px;width:27px;font-size:20px}.main{display:block;position:relative}.intro{position:absolute;top:20px;left:0;right:0;margin:0;max-width:none}.eyebrow{font-size:9px}.hairline{display:none}h1{font-size:clamp(32px,8vw,52px);max-width:300px;margin:10px 0 0}.description{display:none}.readout{position:absolute;right:0;bottom:5px;width:175px;padding:12px 13px;backdrop-filter:blur(9px)}.readout-head{font-size:8px}.state{font-size:21px;margin:9px 0 2px}.state-sub{font-size:9px;min-height:0}.readout .divider,.readout .meter-row,.readout .meter,.readout .statgrid{display:none}.status-log{margin-top:7px;padding-top:7px;font-size:8px;min-height:0}.bottom{display:flex;justify-content:space-between;gap:8px;padding-top:12px}.instruction{font-size:9px}.instruction strong{font-size:8px}.throw{min-width:0;padding:13px 15px;font-size:10px}.footright{display:none}#hint{bottom:86px;font-size:10px}.notes{padding:30px}}
+  @media(max-width:390px){.brand{gap:7px}.brand-name{font-size:13px}.mark{width:24px;height:24px}.topmeta{gap:4px}#snd,.notes-toggle{font-size:8px;letter-spacing:0;padding:8px 4px}.topbar{gap:3px}.readout{width:140px}.state{font-size:18px}h1{font-size:31px}}
+  @media(max-width:350px){.intro{top:0}h1{font-size:26px;margin-top:7px}.eyebrow{font-size:8px}}
+  @media(prefers-reduced-motion:reduce){.live:before{animation:none}.notes,.throw,#hint{transition:none}}
 </style>
 </head>
 <body>
-<canvas id="gl" role="switch" aria-checked="false" aria-label="Dark mode" tabindex="0"></canvas>
+<canvas id="gl" role="switch" aria-checked="false" aria-label="Dark mode lever. Drag vertically, or press Space or Enter to throw it." tabindex="0"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="interface">
+  <header class="topbar">
+    <a class="brand" href="https://github.com/Matthew-Eucaristo/rusty-switch" target="_blank" rel="noopener noreferrer" aria-label="Rusty Switch source code">
+      <span class="mark" aria-hidden="true">↯</span><span class="brand-name">RUSTY SWITCH</span><span class="brand-index">AN INTERACTIVE STUDY / 001</span>
+    </a>
+    <div class="topmeta"><span class="edition">THE BEAUTY OF RESISTANCE</span><span class="live">CIRCUIT LIVE</span><button class="notes-toggle" id="notes-toggle" type="button" aria-expanded="false" aria-controls="notes">FIELD NOTES ↗</button><button id="snd" type="button" aria-pressed="true">SOUND ON ◖))</button></div>
+  </header>
+  <main class="main">
+    <section class="intro" aria-label="Introduction"><div class="eyebrow">01 / THE ART OF SWITCHING OFF</div><div class="hairline"></div><h1>NOT ALL<br>LIGHT<br>LEAVES <em>QUIETLY.</em></h1><p class="description">A little machine with a lot of history. Pull the lever. Feel it fight back. Watch the room decide what happens next.</p></section>
+    <div class="stage-label" aria-hidden="true">THE MECHANISM</div>
+    <aside class="readout" aria-label="Switch telemetry">
+      <div class="readout-head"><span>CONTROL PANEL</span><span>RS—01</span></div>
+      <div class="state" id="state">STANDBY</div><div class="state-sub" id="state-sub">Awaiting contact.</div>
+      <div class="divider"></div>
+      <div class="meter-row"><span>MECHANICAL RESISTANCE</span><b id="resistance-value">00%</b></div><div class="meter"><i id="resistance-bar"></i></div>
+      <div class="statgrid"><div><span>THROWS</span><strong id="throw-count">00</strong></div><div><span>CONTACT</span><strong id="contact-state">OPEN</strong></div></div>
+      <div class="status-log" id="status-log" aria-live="polite">› SYSTEM READY. AWAITING INPUT.</div>
+    </aside>
+  </main>
+  <footer class="bottom"><div class="instruction"><strong>OPERATING INSTRUCTIONS</strong>DRAG THE LEVER OR GIVE IT A HIT<br>SPACE / ENTER WORKS TOO</div><button class="throw" id="throw" type="button">THROW THE SWITCH ↗</button><div class="footright">BUILT TO RESIST. MADE TO RELENT.<br><span>EST. NOVEMBER 2026 / TYPE 7-B</span></div></footer>
+</div>
 <div id="hint" aria-live="polite"></div>
-<button id="snd" aria-pressed="true">SOUND ON</button>
-<div id="err">This needs WebGL2. The switch rusted shut.</div>
+<aside class="notes" id="notes" aria-label="Field notes" aria-hidden="true" inert><button class="notes-close" id="notes-close" type="button" aria-label="Close field notes">×</button><div class="eyebrow">FIELD REPORT / NO. 001</div><h2>THE MACHINE<br>REMEMBERS.</h2><p>Most switches disappear the moment you touch them. This one makes you earn the dark. Under the paint is a small world of friction, spring tension, failing electricity, and rust.</p><div class="notes-section"><b>01</b><span>The first hit jams. Try again, or drag slowly to feel the metal catch.</span></div><div class="notes-section"><b>02</b><span>When the contacts meet, sparks and rust escape. The whole room responds.</span></div><div class="notes-section"><b>03</b><span>Leave the lever halfway and the circuit arcs, unable to choose a side.</span></div><div class="notes-section"><b>04</b><span>Everything you see is rendered in a WebGL shader. Everything you hear is synthesized live in your browser. No audio files, no libraries.</span></div><p>Original experiment by Matthew Eucaristo. Reimagined as an interactive field exhibit.</p></aside>
+<div id="err">This experience needs WebGL2. The switch rusted shut.</div>
 
 <script>
 (() => {
@@ -343,7 +407,7 @@ vec3 shade(vec3 p, vec3 rd, float idf){
     float sh = softShadow(p + ng*0.003, L, 0.01, 5.0, 14.0);
     c += brdf(alb,rough,metal,nn,V,L)*vec3(0.95,1.0,0.93)*uMain*5.0/(1.0+0.035*d2)*sh;
   }
-  vec3 ambCol = vec3(0.68,0.75,0.73)*uMain*0.36 + vec3(0.20,0.28,0.46)*uNight*0.075;
+  vec3 ambCol = vec3(0.68,0.75,0.73)*uMain*0.36 + vec3(0.29,0.37,0.47)*uNight*0.27;
   float hemi = 0.62 + 0.38*nn.y;
   vec3 F0 = mix(vec3(0.04),alb,metal);
   vec3 R = reflect(rd, nn);
@@ -429,6 +493,26 @@ const fx = document.getElementById('fx');
 const fctx = fx.getContext('2d');
 const hintEl = document.getElementById('hint');
 const sndBtn = document.getElementById('snd');
+const stateEl = document.getElementById('state');
+const subEl = document.getElementById('state-sub');
+const logEl = document.getElementById('status-log');
+const resistanceEl = document.getElementById('resistance-bar');
+const resistanceValueEl = document.getElementById('resistance-value');
+const countEl = document.getElementById('throw-count');
+const contactEl = document.getElementById('contact-state');
+const notesEl = document.getElementById('notes');
+const notesToggle = document.getElementById('notes-toggle');
+const notesClose = document.getElementById('notes-close');
+function showNotes(open){
+  notesEl.classList.toggle('open', open);
+  notesEl.setAttribute('aria-hidden', String(!open));
+  notesEl.inert = !open;
+  notesToggle.setAttribute('aria-expanded', String(open));
+  if(open) notesClose.focus(); else notesToggle.focus();
+}
+notesToggle.addEventListener('click', () => showNotes(!notesEl.classList.contains('open')));
+notesClose.addEventListener('click', () => showNotes(false));
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && notesEl.classList.contains('open')) showNotes(false); });
 const gl = cv.getContext('webgl2', {antialias:false, alpha:false, powerPreference:'high-performance'});
 if(!gl){ document.getElementById('err').style.display='grid'; return; }
 
@@ -652,7 +736,7 @@ let dark = startDark;
 const P = { th: dark ? -TH : TH, w: 0, stuck: true, strain: 0, tau: 0 };
 let hand = { mode: null };
 let jam = 0, firstTap = true, justJammed = false, lastToggleT = 0, toggles = 0, midT = 0, arcing = false;
-const L = { main: 0, glow: 0, glowT: dark?1:0, pilot: 0, pilotT: dark?1:0, night: dark?1:0.6, nightT: dark?1:0.6, flash: 0, expo: dark?1.45:1.0 };
+const L = { main: dark ? 0 : 1, glow: 0, glowT: dark?1:0, pilot: 0, pilotT: dark?1:0, night: dark?1:0.6, nightT: dark?1:0.6, flash: 0, expo: dark?1.45:1.0 };
 let shake = 0;
 const Q = [];
 function after(sec, fn, tag){ Q.push({at: T+sec, fn, tag}); }
@@ -660,10 +744,14 @@ function cancel(tag){ for(let i=Q.length-1;i>=0;i--) if(Q[i].tag===tag) Q.splice
 
 document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 cv.setAttribute('aria-checked', String(dark));
+stateEl.textContent = dark ? 'LIGHTS OUT' : 'LIGHTS ON';
+subEl.textContent = dark ? 'Embers in the dark.' : 'Fluorescents holding steady.';
+contactEl.textContent = dark ? 'CLOSED' : 'OPEN';
 
 let hintTO = null;
 function say(text, dur){
   hintEl.textContent = text; hintEl.classList.add('show');
+  logEl.textContent = '› ' + text + '.';
   clearTimeout(hintTO);
   if(dur) hintTO = setTimeout(() => hintEl.classList.remove('show'), dur*1000);
 }
@@ -685,6 +773,11 @@ function setDark(on){
   dark = on; lastToggleT = T; toggles++;
   document.documentElement.dataset.theme = on ? 'dark' : 'light';
   cv.setAttribute('aria-checked', String(on));
+  stateEl.textContent = on ? 'LIGHTS OUT' : 'LIGHTS ON';
+  subEl.textContent = on ? 'Embers in the dark.' : 'Fluorescents finding their way back.';
+  contactEl.textContent = on ? 'CLOSED' : 'OPEN';
+  countEl.textContent = String(toggles).padStart(2, '0');
+  logEl.textContent = on ? '› CIRCUIT CLOSED. ROOM IN SHADOW.' : '› CIRCUIT OPEN. STARTER ENGAGED.';
   cancel('L');
   if(on){
     Snd.relayOff();
@@ -798,6 +891,8 @@ let ptr = null;
 function tap(){
   Snd.init();
   if(hand.mode) return;
+  stateEl.textContent = 'ENGAGING';
+  subEl.textContent = 'Pressure building in the spring.';
   const dir = P.th > 0 ? -1 : 1;
   const jammed = !justJammed && (firstTap || (T - lastToggleT > 8 && Math.random() < 0.3));
   firstTap = false; justJammed = false;
@@ -811,11 +906,14 @@ function tap(){
         jam = 7; justJammed = true;
         Snd.clunk(0.22); dust(0.3);
         if(!reduceMotion) shake = Math.max(shake, 0.25);
+        stateEl.textContent = 'JAMMED';
+        subEl.textContent = 'The mechanism resists. Hit it again.';
         say('RUSTED SOLID — HIT IT AGAIN', 2.4);
       }
     }
   }, 'H');
 }
+document.getElementById('throw').addEventListener('click', tap);
 cv.addEventListener('pointerdown', e => {
   Snd.init();
   cv.setPointerCapture(e.pointerId);
@@ -826,6 +924,7 @@ cv.addEventListener('pointermove', e => {
   const dy = e.clientY - ptr.y0, dx = e.clientX - ptr.x0;
   if(!ptr.dragging && Math.hypot(dx,dy) > 6){
     ptr.dragging = true; cv.classList.add('grabbing');
+    stateEl.textContent = 'IN MOTION'; subEl.textContent = 'Feel the friction in the mechanism.';
     if(hand.mode === 'push') cancel('H');
     firstTap = false;
     if(!justJammed && T - lastToggleT > 8 && Math.random() < 0.3) jam = 42;
@@ -849,7 +948,7 @@ cv.addEventListener('pointercancel', e => { if(ptr && ptr.dragging && hand.mode=
 cv.addEventListener('keydown', e => { if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); tap(); } });
 sndBtn.addEventListener('click', () => {
   Snd.init(); Snd.setOn(!Snd.on);
-  sndBtn.textContent = Snd.on ? 'SOUND ON' : 'SOUND OFF';
+  sndBtn.textContent = Snd.on ? 'SOUND ON ◖))' : 'SOUND OFF ×';
   sndBtn.setAttribute('aria-pressed', String(Snd.on));
 });
 document.addEventListener('visibilitychange', () => { if(Snd.C){ document.hidden ? Snd.C.suspend() : Snd.C.resume(); } });
@@ -858,7 +957,7 @@ document.addEventListener('visibilitychange', () => { if(Snd.C){ document.hidden
  *  CAMERA + RESIZE
  * ------------------------------------------------------------------ */
 const FOV = 36*Math.PI/180, FL = 0.5/Math.tan(FOV/2);
-let W = 1, H = 1, dpr = 1, scale = 1, maxScale = 1;
+let W = 1, H = 1, dpr = 1, scale = 0.8, maxScale = 1;
 const cam = { eye:[0,0,4], tgt:[0,0,0] };
 const sub = (a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 const dot = (a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -892,8 +991,8 @@ function project(p){
  *  LOOP
  * ------------------------------------------------------------------ */
 if(dark){ L.glow = 1; L.pilot = 1; after(0.4, ()=>{}, 'L'); }
-else { starter(true); }
-setTimeout(() => { if(toggles === 0) say('DRAG THE LEVER — OR JUST HIT IT'); }, 1600);
+else { L.main = 1; }
+setTimeout(() => { if(toggles === 0) say('DRAG THE LEVER — OR JUST HIT IT', 3); }, 1600);
 
 let last = performance.now(), ftAcc = 0, ftN = 0, frameNo = 0;
 function frame(now){ tick(now); requestAnimationFrame(frame); }
@@ -902,6 +1001,11 @@ function tick(now){
   for(let i=0;i<Q.length;){ if(Q[i].at <= T){ const e = Q.splice(i,1)[0]; e.fn(); } else i++; }
 
   const N = 12; for(let i=0;i<N;i++) step(dt/N);
+  if(frameNo % 6 === 0){
+    const resistance = Math.round(Math.min(100, Math.max(0, P.strain*78 + (hand.mode ? notch(P.th)*1.2 : 0))));
+    resistanceEl.style.width = resistance + '%';
+    resistanceValueEl.textContent = String(resistance).padStart(2,'0') + '%';
+  }
 
   // half-thrown: contacts arcing
   const mid = P.stuck && !hand.mode && Math.abs(P.th) < 0.09;
