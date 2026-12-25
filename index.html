@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rusty Switch — Before / After</title>
+<title>Rusty Switch — Three Ways to Throw It</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -27,43 +27,46 @@
   .toolbar-label{font-size:11px;letter-spacing:.12em;color:#546056}
   .controls{display:flex;align-items:center;gap:12px}
   .views{display:flex;border:1px solid #263b30}
-  .views button{border:0;border-right:1px solid #263b30;background:transparent;color:#263b30;padding:9px 14px;font-size:11px;letter-spacing:.08em}
+  .views button{border:0;border-right:1px solid #263b30;background:transparent;color:#263b30;padding:9px 12px;font-size:11px;letter-spacing:.08em;white-space:nowrap}
   .views button:last-child{border-right:0}
   .views button[aria-pressed="true"]{background:#263b30;color:#f3efe2}
   .reset{border:1px solid #9da79a;background:transparent;color:#253b2f;padding:9px 14px;font-size:11px;letter-spacing:.08em}
   button:hover,button:focus-visible{outline:2px solid #ad602e;outline-offset:2px}
-  .frames{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  .frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   .pane{min-width:0;background:#17201b;box-shadow:0 12px 30px #283d2926}
   .pane-heading{height:52px;padding:0 18px;background:#1c2822;color:#f3ecdb;display:flex;align-items:center;justify-content:space-between;gap:12px}
   .pane-heading b{font:17px "Saira Stencil One",Impact,sans-serif;letter-spacing:.03em}
   .pane-heading span{color:#c08c65;font-size:10px;letter-spacing:.12em;text-align:right}
   iframe{display:block;border:0;width:100%;height:min(68vh,790px);min-height:470px;background:#111a16}
-  .frames[data-view="before"],.frames[data-view="after"]{grid-template-columns:1fr}
-  .frames[data-view="before"] .after,.frames[data-view="after"] .before{display:none}
-  .frames[data-view="before"] iframe,.frames[data-view="after"] iframe{height:min(72vh,850px)}
+  .frames:not([data-view="split"]){grid-template-columns:1fr}
+  .frames:not([data-view="split"]) .pane{display:none}
+  .frames[data-view="before"] .before,.frames[data-view="after"] .after,.frames[data-view="imaginative"] .imaginative{display:block}
+  .frames:not([data-view="split"]) iframe{height:min(72vh,850px)}
   .comparison{padding:32px 0 48px}
   .comparison h2{font:22px "Saira Stencil One",Impact,sans-serif;margin:0 0 18px}
   .grid{border-top:1px solid #1b2c2433}
-  .row{display:grid;grid-template-columns:minmax(115px,.6fr) 1fr 1fr;gap:20px;border-bottom:1px solid #1b2c2433;padding:13px 0;font-size:13px;line-height:1.5}
+  .row{display:grid;grid-template-columns:minmax(115px,.6fr) repeat(3,1fr);gap:20px;border-bottom:1px solid #1b2c2433;padding:13px 0;font-size:13px;line-height:1.5}
   .row strong{font-weight:400;color:#a5512b;text-transform:uppercase;letter-spacing:.07em}
   .row span{color:#445148}
   .foot{padding:17px 0 28px;border-top:1px solid #1b2c2433;font-size:11px;line-height:1.5;color:#5d675e}
   @media(max-width:900px){.intro{display:block}.lede{margin:14px 0 0;max-width:630px}.toolbar-label{display:none}}
-  @media(max-width:650px){.shell{width:calc(100% - 30px)}.topline small{display:none}.intro{padding:30px 0 23px}.toolbar{justify-content:center}.controls{width:100%;justify-content:space-between;gap:6px}.views button,.reset{padding:9px 8px;font-size:10px}.frames{grid-template-columns:1fr;gap:18px}.frames iframe,.frames[data-view="before"] iframe,.frames[data-view="after"] iframe{height:67vh;min-height:490px}.pane-heading{padding:0 12px}.pane-heading b{font-size:15px}.pane-heading span{font-size:9px}.row{grid-template-columns:1fr 1fr;gap:8px 15px}.row strong{grid-column:1/-1}.comparison{padding-top:26px}}
+  @media(max-width:800px){.toolbar-label{display:none}.pane-heading span{display:none}}
+  @media(max-width:650px){.shell{width:calc(100% - 30px)}.topline small{display:none}.intro{padding:30px 0 23px}.toolbar{justify-content:center}.controls{width:100%;flex-wrap:wrap;gap:8px}.views{width:100%}.views button{flex:1;padding:9px 5px;font-size:9px}.reset{width:100%;padding:9px;font-size:10px}.frames{grid-template-columns:1fr;gap:18px}.frames iframe,.frames:not([data-view="split"]) iframe{height:67vh;min-height:490px}.pane-heading{padding:0 12px}.pane-heading b{font-size:15px}.row{grid-template-columns:repeat(3,1fr);gap:8px 12px;font-size:11px}.row strong{grid-column:1/-1}.comparison{padding-top:26px}}
   @media(max-width:350px){.views button,.reset{padding:8px 5px;font-size:9px}.pane-heading span{letter-spacing:0}}
 </style>
 </head>
 <body>
 <div class="shell">
-  <header class="topline"><div class="brand"><span aria-hidden="true">↯</span>RUSTY SWITCH</div><small>DESIGN EXPERIMENT / BEFORE &amp; AFTER</small></header>
-  <section class="intro"><div><p class="eyebrow">01 / AN INTERACTIVE COMPARISON</p><h1>ONE SWITCH.<br><em>TWO EXPERIENCES.</em></h1></div><p class="lede">The same stubborn lever, in two different settings. Try both: drag, click or tap, and listen to what changes—and what stays the same.</p></section>
-  <div class="toolbar"><span class="toolbar-label">INTERACTIVE PREVIEWS / TRY EACH SWITCH</span><div class="controls"><div class="views" role="group" aria-label="Comparison view"><button type="button" data-mode="split" aria-pressed="true">SIDE BY SIDE</button><button type="button" data-mode="before" aria-pressed="false">ORIGINAL</button><button type="button" data-mode="after" aria-pressed="false">REDESIGN</button></div><button type="button" class="reset" id="reset">RESET BOTH ↻</button></div></div>
+  <header class="topline"><div class="brand"><span aria-hidden="true">↯</span>RUSTY SWITCH</div><small>DESIGN EXPERIMENT / THREE INTERPRETATIONS</small></header>
+  <section class="intro"><div><p class="eyebrow">01 / AN INTERACTIVE COMPARISON</p><h1>ONE SWITCH.<br><em>THREE EXPERIENCES.</em></h1></div><p class="lede">Three ways to meet the same stubborn lever. Throw any one of them and watch the others follow.</p></section>
+  <div class="toolbar"><span class="toolbar-label">LINKED SWITCHES / THROW ONE, MOVE ALL THREE</span><div class="controls"><div class="views" role="group" aria-label="Comparison view"><button type="button" data-mode="split" aria-pressed="true">ALL THREE</button><button type="button" data-mode="before" aria-pressed="false">ORIGINAL</button><button type="button" data-mode="after" aria-pressed="false">EXHIBIT</button><button type="button" data-mode="imaginative" aria-pressed="false">CONTROL ROOM</button></div><button type="button" class="reset" id="reset">RESET ALL ↻</button></div></div>
   <main class="frames" data-view="split">
     <section class="pane before" aria-label="Original interactive version"><div class="pane-heading"><b>01 / ORIGINAL</b><span>CLICK TO WAKE THE ORIGINAL LIGHTS</span></div><iframe src="original.html" title="Original Rusty Switch interactive experience" loading="eager" allow="autoplay"></iframe></section>
-    <section class="pane after" aria-label="Redesigned interactive version"><div class="pane-heading"><b>02 / REIMAGINED</b><span>THE SWITCH AS AN EXHIBIT</span></div><iframe src="redesign.html" title="Reimagined Rusty Switch interactive experience" loading="eager" allow="autoplay"></iframe></section>
+    <section class="pane after" aria-label="Exhibit interactive version"><div class="pane-heading"><b>02 / EXHIBIT</b><span>THE SWITCH AS AN EXHIBIT</span></div><iframe src="redesign.html" title="Exhibit Rusty Switch interactive experience" loading="eager" allow="autoplay"></iframe></section>
+    <section class="pane imaginative" aria-label="Control room interactive version"><div class="pane-heading"><b>03 / CONTROL ROOM</b><span>MAKE DARKNESS HAPPEN</span></div><iframe src="imaginative.html" title="Control room Rusty Switch interactive experience" loading="eager" allow="autoplay"></iframe></section>
   </main>
-  <section class="comparison" aria-labelledby="differences"><h2 id="differences">WHAT CHANGED?</h2><div class="grid"><div class="row"><strong>First load</strong><span>Can stay dim until the first tap.</span><span>The lights are visible immediately.</span></div><div class="row"><strong>Presentation</strong><span>Full-bleed switch, no frame.</span><span>Editorial exhibit with an industrial control panel.</span></div><div class="row"><strong>Interaction</strong><span>Drag, tap, or use the keyboard.</span><span>Same physical lever, plus a dedicated throw button.</span></div><div class="row"><strong>Feedback</strong><span>Jams, sparks, sound, and flickering lights.</span><span>Those effects plus live state and resistance readouts.</span></div><div class="row"><strong>Story</strong><span>The mechanism speaks for itself.</span><span>Field notes reveal the machinery behind the effect.</span></div></div></section>
-  <footer class="foot">Both previews run the real WebGL experience, not screenshots. The original may appear dim until its first tap. Sound begins after you interact; a WebGL2-capable browser is required.</footer>
+  <section class="comparison" aria-labelledby="differences"><h2 id="differences">WHAT CHANGED?</h2><div class="grid"><div class="row"><strong>First load</strong><span>Can stay dim until the first tap.</span><span>The lights are visible immediately.</span><span>Light fills the room from the start.</span></div><div class="row"><strong>Presentation</strong><span>Full-bleed switch, no frame.</span><span>Editorial exhibit and industrial control panel.</span><span>Immersive control room with typographic storytelling.</span></div><div class="row"><strong>Interaction</strong><span>Drag, tap, or use the keyboard.</span><span>Physical lever plus a dedicated throw button.</span><span>Physical lever plus a prominent strike button.</span></div><div class="row"><strong>Feedback</strong><span>Jams, sparks, sound, and flickering lights.</span><span>Live state and resistance readouts.</span><span>Circuit status, light output, and throw count.</span></div></div></section>
+  <footer class="foot">Three live WebGL experiences, not screenshots. Each lever keeps its own physical character; completed throws synchronize across all three. Sound begins after interaction. The original may appear dim until its first tap; a WebGL2-capable browser is required.</footer>
 </div>
 <script>
   const frames = document.querySelector('.frames');
@@ -72,8 +75,22 @@
     frames.dataset.view = button.dataset.mode;
     modes.forEach(mode => mode.setAttribute('aria-pressed', String(mode === button)));
   }));
+  const previews = [...document.querySelectorAll('.frames iframe')];
+  let lastState = null;
+  window.addEventListener('message', event => {
+    if(event.origin !== location.origin || !previews.some(frame => frame.contentWindow === event.source)) return;
+    if(event.data?.type !== 'rusty-switch:changed' || typeof event.data.dark !== 'boolean') return;
+    lastState = event.data.dark;
+    previews.forEach(frame => {
+      if(frame.contentWindow !== event.source) frame.contentWindow.postMessage({type:'rusty-switch:sync', dark:lastState}, location.origin);
+    });
+  });
+  previews.forEach(frame => frame.addEventListener('load', () => {
+    if(lastState !== null) frame.contentWindow.postMessage({type:'rusty-switch:sync', dark:lastState}, location.origin);
+  }));
   document.getElementById('reset').addEventListener('click', () => {
-    document.querySelectorAll('iframe').forEach(frame => { frame.src = frame.getAttribute('src'); });
+    lastState = null;
+    previews.forEach(frame => { frame.src = frame.getAttribute('src'); });
   });
 </script>
 </body>
