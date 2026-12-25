@@ -16,6 +16,12 @@
 
 ---
 
+## Compare original and reimagined
+
+The landing page, [`index.html`](index.html), compares the original switch and the redesign side by side. Use the Original and Redesign views to explore each one at full width, or Reset Both to replay the experience. The two interactive versions live in [`original.html`](original.html) (an unchanged snapshot of the archived original) and [`redesign.html`](redesign.html).
+
+The original may initially appear very dim until its first tap; the redesign fixes the initial lighting. To run the comparison locally, serve the repository root as shown below and open http://localhost:8000/.
+
 ## What this is
 
 A dark-mode switch made as the clunky opposite of a polished, smooth one. It started from a
@@ -44,7 +50,7 @@ glossy liquid for a corroded industrial lever bolted to a peeling hospital-green
 
 ## How it's built
 
-All of it is one file, [`index.html`](index.html), with no libraries, no assets, and no build step.
+Each switch experience is one HTML file with no libraries or build step. The comparison page embeds both versions in iframes.
 
 | Part | How it works |
 |---|---|
@@ -59,7 +65,7 @@ All of it is one file, [`index.html`](index.html), with no libraries, no assets,
 
 ## Run it locally
 
-Open `index.html` in a browser that supports WebGL2. To serve it locally instead, run this and then go to http://localhost:8000:
+Serve the repository in a browser that supports WebGL2, then open http://localhost:8000:
 
 ```bash
 python3 -m http.server 8000
@@ -68,7 +74,9 @@ python3 -m http.server 8000
 ## Files
 
 ```
-index.html        the whole thing
+index.html        interactive before/after comparison
+original.html     unchanged original switch
+redesign.html     reimagined switch
 media/demo.gif    the README demo
 media/demo.mp4    sharper 10-second capture
 media/*.jpg       stills
