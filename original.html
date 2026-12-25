@@ -655,6 +655,7 @@ let jam = 0, firstTap = true, justJammed = false, lastToggleT = 0, toggles = 0, 
 const L = { main: 0, glow: 0, glowT: dark?1:0, pilot: 0, pilotT: dark?1:0, night: dark?1:0.6, nightT: dark?1:0.6, flash: 0, expo: dark?1.45:1.0 };
 let shake = 0;
 const Q = [];
+let syncing = false, syncMotion = null;
 function after(sec, fn, tag){ Q.push({at: T+sec, fn, tag}); }
 function cancel(tag){ for(let i=Q.length-1;i>=0;i--) if(Q[i].tag===tag) Q.splice(i,1); }
 
@@ -701,7 +702,20 @@ function setDark(on){
     starter(false);
   }
   if(toggles === 1) setTimeout(() => hintEl.classList.remove('show'), 1800);
+  if(!syncing && window.parent !== window) window.parent.postMessage({type:'rusty-switch:changed', dark:on}, location.origin);
 }
+
+window.addEventListener('message', event => {
+  if(event.source !== window.parent || event.origin !== location.origin || event.data?.type !== 'rusty-switch:sync' || typeof event.data.dark !== 'boolean') return;
+  const on = event.data.dark;
+  if(on === dark) return;
+  const from = P.th;
+  cancel('H'); hand = {mode:null}; jam = 0; firstTap = false; justJammed = false;
+  P.th = on ? -TH : TH; P.w = 0; P.stuck = true; P.strain = 0;
+  syncMotion = {from, to:P.th, at:performance.now()};
+  syncing = true;
+  try { setDark(on); } finally { syncing = false; }
+});
 
 /* ------------------------------------------------------------------ *
  *  PARTICLES (3D, projected onto the overlay)
@@ -796,6 +810,7 @@ function step(h){
  * ------------------------------------------------------------------ */
 let ptr = null;
 function tap(){
+  syncMotion = null;
   Snd.init();
   if(hand.mode) return;
   const dir = P.th > 0 ? -1 : 1;
@@ -817,6 +832,7 @@ function tap(){
   }, 'H');
 }
 cv.addEventListener('pointerdown', e => {
+  syncMotion = null;
   Snd.init();
   cv.setPointerCapture(e.pointerId);
   ptr = { id:e.pointerId, x0:e.clientX, y0:e.clientY, th0:P.th, dragging:false };
@@ -938,6 +954,11 @@ function tick(now){
 
   // strain jitter on lever while you heave on it
   let rth = P.th;
+  if(syncMotion){
+    const progress = Math.min(1, (now-syncMotion.at)/460);
+    rth = syncMotion.from + (syncMotion.to-syncMotion.from)*progress*progress*(3-2*progress);
+    if(progress === 1) syncMotion = null;
+  }
   if(P.stuck && hand.mode && P.strain > 0.5){ const a = Math.min(1,(P.strain-0.5)*1.5); rth += (Math.sin(T*97)*0.6 + Math.sin(T*151)*0.4)*0.006*a; }
 
   // camera shake

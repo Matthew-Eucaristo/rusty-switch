@@ -16,11 +16,11 @@
 
 ---
 
-## Compare original and reimagined
+## Compare three interpretations
 
-The landing page, [`index.html`](index.html), compares the original switch and the redesign side by side. Use the Original and Redesign views to explore each one at full width, or Reset Both to replay the experience. The two interactive versions live in [`original.html`](original.html) (an unchanged snapshot of the archived original) and [`redesign.html`](redesign.html).
+The landing page, [`index.html`](index.html), shows three live switches side by side: [`original.html`](original.html), the original mechanism; [`redesign.html`](redesign.html), an industrial exhibit; and [`imaginative.html`](imaginative.html), an editorial control room. Focus any version at full width or use Reset All to start over. Throw any lever and the other two follow in the same direction. The original's rendering and physics remain intact; a small messaging bridge keeps the three pages in sync.
 
-The original may initially appear very dim until its first tap; the redesign fixes the initial lighting. To run the comparison locally, serve the repository root as shown below and open http://localhost:8000/.
+The original may initially appear very dim until its first tap; the two redesigns light the room immediately. To run the comparison locally, serve the repository root as shown below and open http://localhost:8000/.
 
 ## What this is
 
@@ -50,7 +50,7 @@ glossy liquid for a corroded industrial lever bolted to a peeling hospital-green
 
 ## How it's built
 
-Each switch experience is one HTML file with no libraries or build step. The comparison page embeds both versions in iframes.
+Each switch experience is one HTML file with no libraries or build step. The comparison page embeds all three in same-origin iframes and forwards completed throws between them.
 
 | Part | How it works |
 |---|---|
@@ -74,9 +74,10 @@ python3 -m http.server 8000
 ## Files
 
 ```
-index.html        interactive before/after comparison
-original.html     unchanged original switch
-redesign.html     reimagined switch
+index.html        interactive three-way comparison
+original.html     original switch with sync bridge
+redesign.html     industrial exhibit
+imaginative.html  editorial control room
 media/demo.gif    the README demo
 media/demo.mp4    sharper 10-second capture
 media/*.jpg       stills
@@ -84,4 +85,4 @@ media/*.jpg       stills
 
 ---
 
-Made in November 2026. This repo is archived as a keepsake.
+Original switch made in November 2026. The comparison now includes two reimaginings.
